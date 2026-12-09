@@ -13,6 +13,7 @@ import com.mizu.inventory.category.Category;
 import com.mizu.inventory.category.CategoryRepository;
 import com.mizu.inventory.product.dto.ProductRequest;
 import com.mizu.inventory.product.dto.ProductResponse;
+import com.mizu.inventory.product.dto.ProductUpdateRequest;
 import com.mizu.inventory.suppliers.Supplier;
 import com.mizu.inventory.stock_movement.StockMovementService;
 import com.mizu.inventory.suppliers.SupplierRepository;
@@ -104,16 +105,26 @@ public class ProductServiceImpl implements ProductService {
 
   @Override
   @Transactional
-  public ProductResponse updateProduct(UUID id, ProductRequest dto) {
+  public ProductResponse updateProduct(UUID id, ProductUpdateRequest dto) {
     Product product = findOrThrow(id);
 
-    Category category = categoryRepository.findById(dto.getCategoryId())
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found"));
+    if (dto.getProductName() != null)
+      product.setProductName(dto.getProductName());
+    if (dto.getDescription() != null)
+      product.setDescription(dto.getDescription());
+    if (dto.getPrice() != null)
+      product.setPrice(dto.getPrice());
+    if (dto.getLowStockThreshold() != null)
+      product.setLowStockThreshold(dto.getLowStockThreshold());
 
-    Supplier supplier = null;
+    if (dto.getCategoryId() != null) {
+      Category category = categoryRepository.findById(dto.getCategoryId())
+          .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found"));
+      product.setCategory(category);
+    }
 
     if (dto.getSupplierId() != null) {
-      supplier = supplierRepository.findById(dto.getSupplierId())
+      Supplier supplier = supplierRepository.findById(dto.getSupplierId())
           .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Supplier not found"));
 
       // Only reject an inactive supplier when it's being newly assigned, so products
@@ -123,15 +134,8 @@ public class ProductServiceImpl implements ProductService {
       if (changed && !supplier.getIsActive()) {
         throw new ResponseStatusException(HttpStatus.CONFLICT, "Supplier is inactive");
       }
+      product.setSupplier(supplier);
     }
-
-    product.setProductName(dto.getProductName());
-    product.setDescription(dto.getDescription());
-    product.setPrice(dto.getPrice());
-    // quantity is intentionally not updated here: it only changes via stock movements
-    product.setLowStockThreshold(dto.getLowStockThreshold());
-    product.setCategory(category);
-    product.setSupplier(supplier);
 
     Product saved = productRepository.saveAndFlush(product);
     return res(saved);

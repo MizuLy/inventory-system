@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 
 import com.mizu.inventory.product.dto.ProductRequest;
 import com.mizu.inventory.product.dto.ProductResponse;
+import com.mizu.inventory.product.dto.ProductUpdateRequest;
 
 public interface ProductService {
   ProductResponse createProduct(ProductRequest dto);
@@ -21,7 +22,7 @@ public interface ProductService {
 
   ProductResponse getProductBySku(String sku);
 
-  ProductResponse updateProduct(UUID id, ProductRequest dto);
+  ProductResponse updateProduct(UUID id, ProductUpdateRequest dto);
 
   void removeProduct(UUID id);
 }

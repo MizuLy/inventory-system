@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mizu.inventory.product.dto.ProductRequest;
 import com.mizu.inventory.product.dto.ProductResponse;
+import com.mizu.inventory.product.dto.ProductUpdateRequest;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -64,7 +65,7 @@ public class ProductController {
   }
 
   @PutMapping("/{id}")
-  public ProductResponse updateProduct(@PathVariable UUID id, @Valid @RequestBody ProductRequest dto) {
+  public ProductResponse updateProduct(@PathVariable UUID id, @Valid @RequestBody ProductUpdateRequest dto) {
     return productService.updateProduct(id, dto);
   }
 
